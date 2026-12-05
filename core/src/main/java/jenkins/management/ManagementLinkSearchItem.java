@@ -3,6 +3,7 @@ package jenkins.management;
 import hudson.model.ManagementLink;
 import hudson.search.SearchIndex;
 import hudson.search.SearchItem;
+import jenkins.model.Badgeable;
 import jenkins.search.SearchGroup;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
@@ -11,7 +12,7 @@ import org.kohsuke.accmod.restrictions.NoExternalUse;
  * A {@link ManagementLink} as a search result.
  */
 @Restricted(NoExternalUse.class)
-public record ManagementLinkSearchItem(ManagementLink link, String url, SearchGroup group) implements SearchItem {
+public record ManagementLinkSearchItem(ManagementLink link, String url, SearchGroup group) implements SearchItem, Badgeable {
 
     public static boolean isSearchable(ManagementLink link) {
         return link.getIconFileName() != null
@@ -49,5 +50,10 @@ public record ManagementLinkSearchItem(ManagementLink link, String url, SearchGr
     @Override
     public SearchIndex getSearchIndex() {
         return SearchIndex.EMPTY;
+    }
+
+    @Override
+    public Badge getBadge() {
+        return link.getBadge();
     }
 }

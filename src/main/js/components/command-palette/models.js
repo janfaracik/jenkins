@@ -12,6 +12,7 @@ import { xmlEscape } from "@/util/security";
  * @param {boolean | undefined} params.isExternal
  * @param {boolean | undefined} params.searchScope
  * @param {string[] | null | undefined} params.parent
+ * @param {{text: string, tooltip: string, severity: string} | null | undefined} params.badge
  */
 export function LinkResult(params) {
   return {
@@ -32,6 +33,7 @@ export function LinkResult(params) {
           )
           .join("")}
         <span class="jenkins-command-palette__results__item__label">${xmlEscape(params.label)}</span>
+        ${params.badge ? `<span class="jenkins-command-palette__results__item__badge jenkins-badge jenkins-!-${xmlEscape(params.badge.severity)}-color" tooltip="${xmlEscape(params.badge.tooltip ?? "")}">${xmlEscape(params.badge.text)}</span>` : ""}
         ${params.description ? `<span class="jenkins-command-palette__results__item__description">${xmlEscape(params.description)}</span>` : ""}
         ${params.isExternal ? Symbols.EXTERNAL_LINK : ""}
         ${params.searchScope ? `<span class="jenkins-command-palette__results__item__spacer"></span><span class="jenkins-command-palette__results__item__hint jenkins-keyboard-shortcut"><span class="jenkins-command-palette__results__item__hint__label">Tab</span>${Symbols.CHEVRON_RIGHT}</span>` : ""}

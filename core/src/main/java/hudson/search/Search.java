@@ -49,6 +49,8 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import jenkins.management.Badge;
+import jenkins.model.Badgeable;
 import jenkins.model.Jenkins;
 import jenkins.search.SearchGroup;
 import jenkins.search.SearchScope;
@@ -194,6 +196,9 @@ public class Search implements StaplerProxy {
                 item = new Item(name, curItem.getUrl(), iconName, "image", group, description);
             }
             item.setSearchScope(isSearchScope(curItem.item));
+            if (curItem.item instanceof Badgeable badgeable) {
+                item.setBadge(badgeable.getBadge());
+            }
             item.parent = segments.isEmpty() ? null : segments;
             r.suggestions.add(item);
         }
@@ -379,6 +384,8 @@ public class Search implements StaplerProxy {
 
         private boolean searchScope;
 
+        private Badge badge;
+
         @Exported
         public List<String> parent;
 
@@ -417,6 +424,16 @@ public class Search implements StaplerProxy {
 
         void setSearchScope(boolean searchScope) {
             this.searchScope = searchScope;
+        }
+
+        @Exported
+        @Restricted(NoExternalUse.class)
+        public Badge getBadge() {
+            return badge;
+        }
+
+        void setBadge(Badge badge) {
+            this.badge = badge;
         }
 
         @Exported

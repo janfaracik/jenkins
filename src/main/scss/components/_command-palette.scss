@@ -326,6 +326,10 @@ $command-palette-padding: 0.375rem;
         margin-left: 1ch;
       }
 
+      &__badge {
+        margin-left: 0.5rem;
+      }
+
       &__chevron {
         position: absolute;
         top: calc(50% - 0.5rem);

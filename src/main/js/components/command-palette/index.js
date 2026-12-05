@@ -3,6 +3,7 @@ import { JenkinsSearchSource } from "./datasources";
 import debounce from "lodash/debounce";
 import * as Symbols from "./symbols";
 import makeKeyboardNavigable from "@/util/keyboard";
+import behaviorShim from "@/util/behavior-shim";
 import { xmlEscape } from "@/util/security";
 import { createElementFromHtml } from "@/util/dom";
 import { groupResultsByCategory } from "@/components/command-palette/utils";
@@ -292,6 +293,7 @@ function init() {
                   drillInto(obj);
                 });
               searchResults.append(link);
+              behaviorShim.applySubtree(link, true);
             });
         }
 

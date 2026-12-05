@@ -28,6 +28,7 @@ export const JenkinsSearchSource = {
             url: correctAddress(e.url),
             group: e.group,
             searchScope: e.searchScope,
+            badge: e.badge,
             parent: e.parent,
           }),
         );
