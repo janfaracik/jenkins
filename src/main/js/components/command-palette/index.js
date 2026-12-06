@@ -293,7 +293,9 @@ function init() {
                   drillInto(obj);
                 });
               searchResults.append(link);
-              behaviorShim.applySubtree(link, true);
+              if (obj.badge) {
+                behaviorShim.applySubtree(link, true);
+              }
             });
         }
 

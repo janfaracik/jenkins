@@ -24,10 +24,8 @@
 
 package hudson.model;
 
-import edu.umd.cs.findbugs.annotations.CheckForNull;
 import hudson.Extension;
 import hudson.ExtensionPoint;
-import jenkins.management.Badge;
 import jenkins.model.Badgeable;
 
 /**
@@ -41,17 +39,6 @@ import jenkins.model.Badgeable;
  * @since 1.311
  */
 public interface RootAction extends Action, ExtensionPoint, Badgeable {
-
-    /**
-     * A {@link Badge} shown on the button for the action.
-     *
-     * @return badge or {@code null} if no badge should be shown.
-     * @since 2.507
-     */
-    @Override
-    default @CheckForNull Badge getBadge() {
-        return null;
-    }
 
     /**
      * Identifies if the action is a primary action.

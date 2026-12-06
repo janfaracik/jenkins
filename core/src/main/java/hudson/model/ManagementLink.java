@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import jenkins.management.Badge;
+import jenkins.model.Badgeable;
 import jenkins.model.Jenkins;
 import org.jvnet.localizer.Localizable;
 import org.kohsuke.accmod.Restricted;
@@ -55,7 +56,7 @@ import org.kohsuke.stapler.interceptor.RequirePOST;
  * @author Kohsuke Kawaguchi
  * @since 1.194
  */
-public abstract class ManagementLink implements ExtensionPoint, Action {
+public abstract class ManagementLink implements ExtensionPoint, Action, Badgeable {
 
     /**
      * Mostly works like {@link Action#getIconFileName()}, except that
@@ -250,6 +251,7 @@ public abstract class ManagementLink implements ExtensionPoint, Action {
      * @return badge or {@code null} if no badge should be shown.
      * @since 2.385
      */
+    @Override
     public @CheckForNull Badge getBadge() {
         return null;
     }

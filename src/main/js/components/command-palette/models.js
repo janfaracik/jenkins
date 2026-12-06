@@ -22,6 +22,7 @@ export function LinkResult(params) {
     icon: params.icon,
     type: params.type,
     searchScope: params.searchScope === true,
+    badge: params.badge,
     render: () => {
       return `<a class="jenkins-command-palette__results__item" href="${xmlEscape(params.url)}">
         ${params.type === "image" ? `<img alt="${xmlEscape(params.label)}" class="jenkins-command-palette__results__item__icon jenkins-avatar" src="${params.icon}" />` : ""}
