@@ -1,7 +1,7 @@
 /*
  * The MIT License
  *
- * Copyright (c) 2026, Jenkins project contributors
+ * Copyright (c) 2026, Jan Faracik
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -32,7 +32,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
-import jenkins.model.Jenkins;
 import org.junit.jupiter.api.Test;
 import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerRequest2;
@@ -58,15 +57,10 @@ class ManageJenkinsActionTest {
         when(request.getContextPath()).thenReturn("/jenkins");
         when(request.getRequestURI()).thenReturn(uri);
 
-        Jenkins jenkins = mock(Jenkins.class);
-        when(jenkins.getCategorizedManagementLinks())
-                .thenReturn(Map.of(ManagementLink.Category.CONFIGURATION, List.of(nodes, updates, installed)));
-
-        try (MockedStatic<Stapler> stapler = mockStatic(Stapler.class);
-             MockedStatic<Jenkins> jenkinsStatic = mockStatic(Jenkins.class)) {
+        try (MockedStatic<Stapler> stapler = mockStatic(Stapler.class)) {
             stapler.when(Stapler::getCurrentRequest2).thenReturn(request);
-            jenkinsStatic.when(Jenkins::get).thenReturn(jenkins);
-            return new ManageJenkinsAction().getSelectedLink();
+            return new ManageJenkinsAction().getSelectedLink(
+                    Map.of(ManagementLink.Category.CONFIGURATION, List.of(nodes, updates, installed)));
         }
     }
 

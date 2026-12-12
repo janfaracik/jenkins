@@ -36,7 +36,9 @@ import hudson.util.HudsonIsRestarting;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import jenkins.management.Badge;
@@ -162,23 +164,16 @@ public class ManageJenkinsAction implements RootAction, StaplerFallback, SearchS
 
     @Restricted(NoExternalUse.class)
     @CheckForNull
-    public ManagementLink getSelectedLink() {
+    public ManagementLink getSelectedLink(Map<ManagementLink.Category, List<ManagementLink>> links) {
         String contextPath = Stapler.getCurrentRequest2().getContextPath();
         Functions functions = new Functions();
-        ManagementLink selected = null;
-        for (List<ManagementLink> links : Jenkins.get().getCategorizedManagementLinks().values()) {
-            for (ManagementLink link : links) {
-                String urlName = link.getUrlName();
-                if (urlName == null || (selected != null && urlName.length() <= selected.getUrlName().length())) {
-                    continue;
-                }
-                if (functions.hyperlinkMatchesCurrentPageOrChild(contextPath + "/manage/" + urlName)
-                        || functions.hyperlinkMatchesCurrentPageOrChild(contextPath + "/" + urlName)) {
-                    selected = link;
-                }
-            }
-        }
-        return selected;
+        return links.values().stream()
+                .flatMap(List::stream)
+                .filter(link -> link.getUrlName() != null)
+                .filter(link -> functions.hyperlinkMatchesCurrentPageOrChild(contextPath + "/manage/" + link.getUrlName())
+                        || functions.hyperlinkMatchesCurrentPageOrChild(contextPath + "/" + link.getUrlName()))
+                .max(Comparator.comparingInt(link -> link.getUrlName().length()))
+                .orElse(null);
     }
 
     private static boolean isActive(AdministrativeMonitor m) {

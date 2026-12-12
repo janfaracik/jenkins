@@ -63,8 +63,9 @@ THE SOFTWARE.
               <script src="${resURL}/jsbundles/pages/manage-jenkins.js" type="text/javascript" />
 
               <j:invokeStatic var="j" className="jenkins.model.Jenkins" method="get" />
-              <j:set var="selectedLink" value="${manageJenkinsAction.selectedLink}" />
-              <j:forEach var="category" items="${j.categorizedManagementLinks.entrySet()}">
+              <j:set var="links" value="${j.categorizedManagementLinks}" />
+              <j:set var="selectedLink" value="${manageJenkinsAction.getSelectedLink(links)}" />
+              <j:forEach var="category" items="${links.entrySet()}">
                 <summary class="jenkins-side-nav__heading">
                   ${category.key.label}
                 </summary>
