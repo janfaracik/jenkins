@@ -100,6 +100,9 @@ THE SOFTWARE.
     <st:attribute name="destructive" type="boolean" since="2.415">
       Show red confirmation button.
     </st:attribute>
+    <st:attribute name="selected" type="boolean" since="TODO">
+      Highlights the task as the current page even when its href does not match the current URL.
+    </st:attribute>
   </st:documentation>
 
   <!--
@@ -107,7 +110,7 @@ THE SOFTWARE.
     The semantics is that when one of the nested <task> matches, the parent is also considered as a match
     and thus gets a highlight.
   -->
-  <j:set var="isCurrent" value="${h.hyperlinkMatchesCurrentPage(href)}" />
+  <j:set var="isCurrent" value="${attrs.selected or h.hyperlinkMatchesCurrentPage(href)}" />
   <j:scope>
     <j:set var="parentTagContext" value="${context.parent}"/>
     <d:invokeBody />

@@ -24,8 +24,10 @@
 
 package hudson.model;
 
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
+import hudson.Functions;
 import hudson.search.FixedSet;
 import hudson.search.SearchIndex;
 import hudson.search.SearchItem;
@@ -44,7 +46,10 @@ import jenkins.model.experimentalflags.NewManageJenkinsUserExperimentalFlag;
 import jenkins.search.SearchGroup;
 import jenkins.search.SearchScope;
 import org.jenkinsci.Symbol;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.HttpRedirect;
+import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerFallback;
 import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.StaplerResponse2;
@@ -153,6 +158,27 @@ public class ManageJenkinsAction implements RootAction, StaplerFallback, SearchS
         } else {
             return null;
         }
+    }
+
+    @Restricted(NoExternalUse.class)
+    @CheckForNull
+    public ManagementLink getSelectedLink() {
+        String contextPath = Stapler.getCurrentRequest2().getContextPath();
+        Functions functions = new Functions();
+        ManagementLink selected = null;
+        for (List<ManagementLink> links : Jenkins.get().getCategorizedManagementLinks().values()) {
+            for (ManagementLink link : links) {
+                String urlName = link.getUrlName();
+                if (urlName == null || (selected != null && urlName.length() <= selected.getUrlName().length())) {
+                    continue;
+                }
+                if (functions.hyperlinkMatchesCurrentPageOrChild(contextPath + "/manage/" + urlName)
+                        || functions.hyperlinkMatchesCurrentPageOrChild(contextPath + "/" + urlName)) {
+                    selected = link;
+                }
+            }
+        }
+        return selected;
     }
 
     private static boolean isActive(AdministrativeMonitor m) {
