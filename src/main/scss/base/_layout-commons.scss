@@ -9,6 +9,7 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
   align-items: stretch;
   border: 1px solid transparent;
   margin-inline: var(--page-inset);
+  margin-bottom: var(--page-inset);
   isolation: isolate;
   flex-grow: 1;
 

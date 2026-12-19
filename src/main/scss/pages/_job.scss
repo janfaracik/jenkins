@@ -9,6 +9,10 @@
   #jenkins-builds .jenkins-card__content {
     overflow: visible;
   }
+
+  & ~ .jenkins-card {
+    margin-top: var(--section-padding);
+  }
 }
 
 .app-builds-container {
