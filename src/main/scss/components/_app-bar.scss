@@ -141,7 +141,9 @@
   );
   bottom: -1px;
   margin-bottom: calc(
-    (var(--control-height) + var(--bottom-app-bar-padding)) * -1
+    0px - var(--control-height) - var(--bottom-app-bar-padding) - var(
+        --page-inset
+      )
   );
   border-top: var(--jenkins-border-width) solid var(--jenkins-border-color);
   z-index: 997;
@@ -203,6 +205,7 @@
 #bottom-sticker {
   position: sticky;
   bottom: 0;
+  margin-bottom: calc(var(--page-inset) * -1);
   z-index: 998;
 }
 
