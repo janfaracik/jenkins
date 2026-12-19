@@ -137,7 +137,7 @@
   position: sticky;
   height: calc(
     var(--control-height) + (var(--bottom-app-bar-padding) * 2) + 1px +
-      var(--jenkins-border-width)
+      var(--jenkins-border-width) + var(--page-inset)
   );
   bottom: -1px;
   margin-bottom: calc(
@@ -208,5 +208,6 @@
 
 .bottom-sticker-inner {
   position: relative;
-  padding: var(--bottom-app-bar-padding) 0;
+  padding: var(--bottom-app-bar-padding) 0
+    calc(var(--bottom-app-bar-padding) + var(--page-inset));
 }
