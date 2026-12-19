@@ -392,13 +392,17 @@ function init() {
   }
 }
 
+function getWizardDialog() {
+  return document.querySelector("body > .jenkins-dialog");
+}
+
 function updateWizardTitle(titleText) {
   if (titleText == null) {
     return;
   }
 
-  const title = document.querySelector(
-    "body > .jenkins-dialog .jenkins-dialog__title > span",
+  const title = getWizardDialog()?.querySelector(
+    ".jenkins-dialog__title > span",
   );
   if (title != null) {
     title.textContent = titleText;
@@ -481,8 +485,8 @@ function renderWizardForm({
   replaceExistingForm = null,
   hideExistingForms = false,
 }) {
-  const dialogContents = document.querySelector(
-    "body > .jenkins-dialog .jenkins-dialog__contents",
+  const dialogContents = getWizardDialog().querySelector(
+    ".jenkins-dialog__contents",
   );
   const newDialog = document.createElement("div");
   newDialog.innerHTML = responseText;
