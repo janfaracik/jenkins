@@ -111,7 +111,7 @@ class AbstractItemTest {
         assertThat(checkNameAndReturnError(p, ""), equalTo(Messages.Hudson_NoName()));
         assertThat(checkNameAndReturnError(p, ".."), equalTo(Messages.Jenkins_NotAllowedName("..")));
         assertThat(checkNameAndReturnError(p, "50%"), equalTo(Messages.Hudson_UnsafeChar('%')));
-        assertThat(checkNameAndReturnError(p, "foo"), equalTo(Messages.AbstractItem_NewNameUnchanged()));
+        assertThat(p.doCheckNewName("foo").kind, equalTo(FormValidation.Kind.OK));
         assertThat(checkNameAndReturnError(p, "foo-exists"), equalTo(Messages.AbstractItem_NewNameInUse("foo-exists")));
 
         j.jenkins.setProjectNamingStrategy(new ProjectNamingStrategy.PatternProjectNamingStrategy("bar", "", false));

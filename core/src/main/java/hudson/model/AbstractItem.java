@@ -258,10 +258,6 @@ public abstract class AbstractItem extends Actionable implements Loadable, Item,
     public HttpResponse doConfirmRename(@QueryParameter String newName) throws IOException {
         newName = newName == null ? null : newName.trim();
         FormValidation validationError = doCheckNewName(newName);
-        if (name.equals(newName)) {
-            return HttpResponses.redirectTo(".");
-        }
-
         if (validationError.kind != FormValidation.Kind.OK) {
             throw new Failure(validationError.getMessage());
         }
@@ -298,7 +294,7 @@ public abstract class AbstractItem extends Actionable implements Loadable, Item,
             Jenkins.checkGoodName(newName);
             assert newName != null; // Would have thrown Failure
             if (newName.equals(name)) {
-                return FormValidation.warning(Messages.AbstractItem_NewNameUnchanged());
+                return FormValidation.ok();
             }
             Jenkins.get().getProjectNamingStrategy().checkName(getParent().getFullName(), newName);
             checkIfNameIsUsed(newName);
