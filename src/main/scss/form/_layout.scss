@@ -57,6 +57,7 @@
     --focus-input-border: var(--warning-color);
     --form-input-glow--focus: 0 0 0 var(--focus-ring-width)
       color-mix(in sRGB, var(--warning-color) 20%, transparent);
+    --selection-color: oklch(from var(--warning-color) l c h / 0.275);
   }
 
   &:has(> .validation-error-area .error) {
@@ -65,6 +66,7 @@
     --focus-input-border: var(--error-color);
     --form-input-glow--focus: 0 0 0 var(--focus-ring-width)
       color-mix(in sRGB, var(--error-color) 20%, transparent);
+    --selection-color: oklch(from var(--error-color) l c h / 0.275);
   }
 }
 

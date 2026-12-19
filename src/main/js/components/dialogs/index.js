@@ -464,11 +464,26 @@ function submitWizardForm(form) {
         replaceExistingForm: form,
       });
 
-      if (replacementForm == null) {
-        window.location.assign(rsp.url);
+      if (replacementForm != null) {
+        return;
       }
+
+      if (!rsp.ok) {
+        showWizardError(responseText);
+        return;
+      }
+
+      window.location.assign(rsp.url);
     });
   });
+}
+
+function showWizardError(responseText) {
+  const errorPage = new DOMParser().parseFromString(responseText, "text/html");
+  const message =
+    errorPage.querySelector("#main-panel p")?.textContent.trim() ||
+    errorPage.title;
+  notificationBar.show(message, notificationBar.ERROR);
 }
 
 function configureWizardForm(form) {

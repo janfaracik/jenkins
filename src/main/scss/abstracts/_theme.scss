@@ -320,7 +320,7 @@ $semantics: (
     var(--focus-input-glow);
   --pre-background: var(--button-background);
   --pre-color: var(--text-color);
-  --selection-color: oklch(from var(--accent-color) l c h / 0.2);
+  --selection-color: oklch(from var(--accent-color) l c h / 0.275);
 
   @media (prefers-contrast: more) {
     --input-border: var(--text-color) !important;
