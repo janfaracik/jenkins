@@ -33,6 +33,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
 import jenkins.model.menu.Group;
+import jenkins.model.menu.event.DialogEvent;
+import jenkins.model.menu.event.Event;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 
@@ -57,6 +59,11 @@ public class RenameAction implements Action {
     @Override
     public Group getGroup() {
         return Group.FIRST_IN_MENU;
+    }
+
+    @Override
+    public Event getEvent() {
+        return DialogEvent.of("renameDialog");
     }
 
     @Extension(ordinal = 70)
