@@ -464,32 +464,48 @@ function submitWizardForm(form) {
         replaceExistingForm: form,
       });
 
-      if (replacementForm != null) {
-        return;
+      if (replacementForm == null) {
+        window.location.assign(rsp.url);
       }
-
-      if (!rsp.ok) {
-        showWizardError(responseText);
-        return;
-      }
-
-      window.location.assign(rsp.url);
     });
   });
 }
 
-function showWizardError(responseText) {
-  const errorPage = new DOMParser().parseFromString(responseText, "text/html");
-  const message =
-    errorPage.querySelector("#main-panel p")?.textContent.trim() ||
-    errorPage.title;
-  notificationBar.show(message, notificationBar.ERROR);
+function hasValidationError(form) {
+  return form.querySelector(".validation-error-area .error") != null;
+}
+
+function syncSubmitButton(form) {
+  const submitButton = form.querySelector(".jenkins-submit-button");
+  if (submitButton == null) {
+    return;
+  }
+
+  if (hasValidationError(form)) {
+    submitButton.disabled = true;
+    submitButton.dataset.disabledByValidation = "true";
+    return;
+  }
+
+  if (submitButton.dataset.disabledByValidation === "true") {
+    submitButton.disabled = false;
+    delete submitButton.dataset.disabledByValidation;
+  }
 }
 
 function configureWizardForm(form) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (hasValidationError(form)) {
+      return;
+    }
+
     submitWizardForm(e.currentTarget);
+  });
+
+  new MutationObserver(() => syncSubmitButton(form)).observe(form, {
+    childList: true,
+    subtree: true,
   });
 }
 
