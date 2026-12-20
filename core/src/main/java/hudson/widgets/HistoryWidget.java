@@ -32,6 +32,7 @@ import hudson.Functions;
 import hudson.model.Job;
 import hudson.model.ModelObject;
 import hudson.model.Queue;
+import hudson.scm.ChangeLogSet;
 import hudson.util.AlternativeUiTextProvider;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
@@ -45,6 +46,7 @@ import java.util.List;
 import java.util.Set;
 import jenkins.model.HistoricalBuild;
 import jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag;
+import jenkins.scm.RunWithSCM;
 import jenkins.util.SystemProperties;
 import jenkins.widgets.HistoryPageEntry;
 import jenkins.widgets.HistoryPageEntryDecorator;
@@ -141,6 +143,22 @@ public class HistoryWidget<O extends ModelObject, T> extends Widget {
 
     public String getFirstTransientBuildKey() {
         return firstTransientBuildKey;
+    }
+
+    @Restricted(DoNotUse.class)
+    public @CheckForNull ChangeLogSet.Entry getLatestChange(@NonNull Object build) {
+        if (!(build instanceof RunWithSCM<?, ?> run)) {
+            return null;
+        }
+        ChangeLogSet.Entry latest = null;
+        for (ChangeLogSet<? extends ChangeLogSet.Entry> changeSet : run.getChangeSets()) {
+            for (ChangeLogSet.Entry entry : changeSet) {
+                if (latest == null || entry.getTimestamp() > latest.getTimestamp()) {
+                    latest = entry;
+                }
+            }
+        }
+        return latest;
     }
 
     /**
