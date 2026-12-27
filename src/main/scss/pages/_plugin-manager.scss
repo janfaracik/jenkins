@@ -6,11 +6,16 @@
 
     .jenkins-badge {
       margin: 0;
+      font-variant-numeric: tabular-nums;
     }
 
-    &:not(:has(a)) {
+    &:not(:has(.jenkins-badge)) {
       display: none;
     }
+  }
+
+  .app-plugin-manager__installs-unit {
+    font-size: 0.9em;
   }
 
   .app-plugin-manager__details {

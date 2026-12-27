@@ -18,15 +18,23 @@
                 <span class="jenkins-visually-hidden">Version</span>
                 <span class="jenkins-label jenkins-label--tertiary">{{ this.version }}</span>
             </div>
-            {{#if this.categories }}
-                <div class="app-plugin-manager__categories">
-                    {{#each this.categories }}
-                        <a href="?filter={{ this }}" class="jenkins-badge">
-                        {{ this }}
-                        </a>
-                    {{/each}}
-                </div>
-            {{/if}}
+            <div class="app-plugin-manager__categories">
+                {{#if this.popularity }}
+                    <span class="jenkins-badge jenkins-!-color-purple">
+                        <!-- symbol: star -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32" d="M480 208H308L256 48l-52 160H32l140 96-54 160 138-100 138 100-54-160z"/></svg>
+                        {{#compact-number this.popularity }}
+                            <span>{{ value }}<span class="app-plugin-manager__installs-unit">{{ unit }}</span></span>
+                        {{/compact-number}}
+                        <span class="jenkins-visually-hidden">installs</span>
+                    </span>
+                {{/if}}
+                {{#each this.categories }}
+                    <a href="?filter={{ this }}" class="jenkins-badge">
+                    {{ this }}
+                    </a>
+                {{/each}}
+            </div>
             {{#if this.excerpt }}
                 <div class="except">
                     {{{ this.excerpt }}}
