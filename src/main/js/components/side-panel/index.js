@@ -61,16 +61,16 @@ function createToggle() {
   `);
 }
 
-function injectToggle(appBarContent, position) {
+function injectToggle(container, position) {
   if (
-    !appBarContent ||
-    appBarContent.querySelector(":scope > .app-side-panel-toggle")
+    !container ||
+    container.querySelector(":scope > .app-side-panel-toggle")
   ) {
     return;
   }
 
   const toggle = createToggle();
-  appBarContent.insertAdjacentElement(position, toggle);
+  container.insertAdjacentElement(position, toggle);
   behaviorShim.applySubtree(toggle, true);
 }
 
@@ -107,10 +107,13 @@ function init() {
     "side-panel-toggle-inject",
     0,
     (sidebar) => {
-      injectToggle(
-        document.querySelector("#main-panel .jenkins-app-bar__content"),
-        "afterbegin",
+      const mainAppBar = document.querySelector(
+        "#main-panel .jenkins-app-bar__content",
       );
+      injectToggle(mainAppBar, "afterbegin");
+      if (!mainAppBar || mainAppBar.closest(".jenkins-mobile-show")) {
+        injectToggle(document.querySelector("#main-panel"), "afterbegin");
+      }
       injectToggle(
         document.querySelector("#side-panel .jenkins-app-bar__content"),
         "beforeend",

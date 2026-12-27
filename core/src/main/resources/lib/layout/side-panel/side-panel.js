@@ -1,5 +1,9 @@
 (function () {
   const sidebar = document.querySelector("#side-panel");
+  if (sidebar.querySelector(".pane, .pane-frame, .jenkins-card")) {
+    return;
+  }
+
   sidebar.classList.add("app-page-body__sidebar--collapsible");
 
   try {

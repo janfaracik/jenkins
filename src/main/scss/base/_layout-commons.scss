@@ -312,6 +312,10 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
   width: var(--control-height);
   padding: 0;
 
+  #side-panel & {
+    margin-right: -0.6875rem;
+  }
+
   svg {
     color: var(--text-color-secondary);
   }
@@ -353,6 +357,18 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
     #side-panel .jenkins-app-bar__content:has(> .app-side-panel-toggle) {
       @include side-panel-toggle(right);
     }
+
+    #main-panel > .app-side-panel-toggle {
+      display: flex;
+      margin-bottom: 0.75rem;
+    }
+  }
+}
+
+@media (width <= 767px) {
+  #main-panel:has(.jenkins-mobile-show .app-side-panel-toggle)
+    > .app-side-panel-toggle {
+    display: none !important;
   }
 }
 
@@ -420,6 +436,20 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
     @include side-panel-toggle(right);
   }
 
+  .app-page-body:has(> .app-page-body__sidebar--collapsible):not(
+      :has(#side-panel .app-side-panel-toggle)
+    ),
+  .app-page-body:has(> .app-page-body__sidebar--collapsed) {
+    #main-panel .jenkins-app-bar__content:has(> .app-side-panel-toggle) {
+      @include side-panel-toggle(left);
+    }
+
+    #main-panel > .app-side-panel-toggle {
+      display: flex;
+      margin-bottom: 0.75rem;
+    }
+  }
+
   .app-page-body:has(> .app-page-body__sidebar--collapsed) {
     grid-template-columns: 1fr;
 
@@ -432,17 +462,31 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
       grid-area: 1 / 1;
     }
 
-    #main-panel .jenkins-app-bar__content:has(> .app-side-panel-toggle) {
+    @media (width >= 1100px) {
+      &
+        > .app-page-body__contents
+        > #main-panel:is(.app-main-panel--narrow, .app-main-panel--wide)
+        .app-side-panel-toggle {
+        position: fixed;
+        top: calc(
+          var(--header-height) + var(--jenkins-border-width) +
+            var(--section-padding)
+        );
+        left: calc(var(--page-inset) + 1px + var(--section-padding));
+        translate: none;
+      }
+    }
+
+    #main-panel:is(.app-main-panel--narrow, .app-main-panel--wide)
+      .jenkins-app-bar__content:has(> .app-side-panel-toggle) {
       --main-panel-gutter: max(
         0px,
         (
             100vw - (var(--page-inset) + 1px + var(--section-padding)) *
-              2 - var(--main-panel-max-width, 100vw)
+              2 - var(--main-panel-max-width)
           ) /
           2
       );
-
-      @include side-panel-toggle(left);
 
       padding-left: max(
         0px,
@@ -450,16 +494,8 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
       );
 
       & > .app-side-panel-toggle {
-        left: calc(var(--main-panel-gutter) * -1);
-
-        @media (width >= 1100px) {
-          position: fixed;
-          top: calc(
-            var(--header-height) + var(--jenkins-border-width) +
-              var(--section-padding)
-          );
-          left: calc(var(--page-inset) + 1px + var(--section-padding));
-          translate: none;
+        @media (width < 1100px) {
+          left: calc(var(--main-panel-gutter) * -1);
         }
       }
     }

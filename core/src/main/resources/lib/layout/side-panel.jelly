@@ -31,6 +31,7 @@ THE SOFTWARE.
   <j:if test="${mode=='side-panel'}">
     <div id="side-panel" class="app-page-body__sidebar">
       <d:invokeBody />
+      <st:adjunct includes="lib.layout.side-panel.side-panel" />
     </div>
   </j:if>
 </j:jelly>

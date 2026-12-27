@@ -335,10 +335,35 @@ describe("collapsible desktop sidebar", () => {
     expect(document.querySelector(".app-side-panel-resizer")).toBeNull();
   });
 
-  it("stays open when there is no toggle to bring it back", () => {
+  it("adds the toggle to the main panel when it has no app bar", () => {
+    initializeCollapsible(1100);
+    document.querySelector("#main-panel .jenkins-app-bar__content").remove();
+    globalThis.Behaviour.applySubtree(document.body, true);
+    expect(mainToggle().parentElement.id).toBe("main-panel");
+    mainToggle().click();
+    expect(collapsed()).toBe(true);
+    mainToggle().click();
+    expect(collapsed()).toBe(false);
+  });
+
+  it("adds a second toggle outside an app bar that only shows on mobile", () => {
+    initializeCollapsible(1100);
+    document
+      .querySelector("#main-panel .jenkins-app-bar__content")
+      .classList.add("jenkins-mobile-show");
+    globalThis.Behaviour.applySubtree(document.body, true);
+    globalThis.Behaviour.applySubtree(document.body, true);
+    expect(
+      document.querySelectorAll("#main-panel .app-side-panel-toggle"),
+    ).toHaveLength(2);
+    sidebarToggle().click();
+    expect(document.activeElement.parentElement.id).toBe("main-panel");
+  });
+
+  it("stays open when there is no main panel to bring it back from", () => {
     initialize(1100);
     const panel = document.querySelector("#side-panel");
-    document.querySelector("#main-panel .jenkins-app-bar__content").remove();
+    document.querySelector("#main-panel").remove();
     panel.classList.add(
       "app-page-body__sidebar--collapsible",
       "app-page-body__sidebar--collapsed",
