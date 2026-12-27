@@ -316,7 +316,7 @@ $collapsible-page-body: ".app-page-body:has(> .app-page-body__sidebar):not(:has(
     margin-right: -0.6875rem;
   }
 
-  svg {
+  &:not(:hover, :active, :focus-visible) svg {
     color: var(--text-color-secondary);
   }
 
