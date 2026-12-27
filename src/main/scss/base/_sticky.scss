@@ -5,7 +5,8 @@
 :root[data-disable-sticky="true"] {
   .app-page-frame__blur,
   .app-page-frame__mask,
-  .app-page-frame__background {
+  .app-page-frame__background,
+  .app-side-panel-resizer {
     display: none;
   }
 

@@ -1,15 +1,51 @@
 import behaviorShim from "@/util/behavior-shim";
 import { createElementFromHtml } from "@/util/dom";
 import { SIDEPANEL } from "@/util/symbols";
+import { injectResizer } from "./resize";
 
 const EXPANDED_CLASS = "app-page-body__sidebar--expanded";
+const COLLAPSIBLE_CLASS = "app-page-body__sidebar--collapsible";
+const COLLAPSED_CLASS = "app-page-body__sidebar--collapsed";
+const COLLAPSED_STORAGE_KEY = "jenkins-side-panel-collapsed";
 
-function setExpanded(expanded) {
-  const sidebar = document.querySelector("#side-panel");
-  sidebar.classList.toggle(EXPANDED_CLASS, expanded);
+let mobileViewport;
+
+function isExpanded(sidebar) {
+  if (
+    !mobileViewport.matches &&
+    sidebar.classList.contains(COLLAPSIBLE_CLASS)
+  ) {
+    return !sidebar.classList.contains(COLLAPSED_CLASS);
+  }
+
+  return sidebar.classList.contains(EXPANDED_CLASS);
+}
+
+function updateToggles() {
+  const expanded = isExpanded(document.querySelector("#side-panel"));
   document.querySelectorAll(".app-side-panel-toggle").forEach((toggle) => {
     toggle.setAttribute("aria-expanded", expanded);
   });
+}
+
+function setExpanded(expanded) {
+  document
+    .querySelector("#side-panel")
+    .classList.toggle(EXPANDED_CLASS, expanded);
+  updateToggles();
+}
+
+function setCollapsed(collapsed) {
+  document
+    .querySelector("#side-panel")
+    .classList.toggle(COLLAPSED_CLASS, collapsed);
+  updateToggles();
+
+  try {
+    window.localStorage.setItem(COLLAPSED_STORAGE_KEY, collapsed);
+  } catch (e) {
+    console.warn("Unable to save the side panel state", e);
+  }
 }
 
 function createToggle() {
@@ -39,32 +75,60 @@ function injectToggle(appBarContent, position) {
 }
 
 function init() {
+  mobileViewport = window.matchMedia("(width < 740px)");
+
   behaviorShim.specify(
     ".app-side-panel-toggle",
     "side-panel-toggle",
     0,
     (button) => {
-      button.onclick = () => {
+      button.onclick = (event) => {
         const sidebar = document.querySelector("#side-panel");
-        setExpanded(!sidebar.classList.contains(EXPANDED_CLASS));
+        const expanded = isExpanded(sidebar);
+        if (mobileViewport.matches) {
+          setExpanded(!expanded);
+        } else {
+          setCollapsed(expanded);
+          const activatedByKeyboard = event.detail === 0;
+          if (activatedByKeyboard) {
+            document
+              .querySelector(
+                `${expanded ? "#main-panel" : "#side-panel"} .app-side-panel-toggle`,
+              )
+              ?.focus();
+          }
+        }
       };
     },
   );
 
-  behaviorShim.specify("#side-panel", "side-panel-toggle-inject", 0, () => {
-    injectToggle(
-      document.querySelector("#main-panel .jenkins-app-bar__content"),
-      "afterbegin",
-    );
-    injectToggle(
-      document.querySelector("#side-panel .jenkins-app-bar__content"),
-      "beforeend",
-    );
-  });
+  behaviorShim.specify(
+    "#side-panel",
+    "side-panel-toggle-inject",
+    0,
+    (sidebar) => {
+      injectToggle(
+        document.querySelector("#main-panel .jenkins-app-bar__content"),
+        "afterbegin",
+      );
+      injectToggle(
+        document.querySelector("#side-panel .jenkins-app-bar__content"),
+        "beforeend",
+      );
 
-  const mobileViewport = window.matchMedia("(width < 740px)");
-  mobileViewport.addEventListener("change", ({ matches }) => {
-    if (!matches && document.querySelector("#side-panel")) {
+      if (!document.querySelector("#main-panel .app-side-panel-toggle")) {
+        sidebar.classList.remove(COLLAPSIBLE_CLASS, COLLAPSED_CLASS);
+      }
+      updateToggles();
+
+      if (sidebar.classList.contains(COLLAPSIBLE_CLASS)) {
+        injectResizer(sidebar);
+      }
+    },
+  );
+
+  mobileViewport.addEventListener("change", () => {
+    if (document.querySelector("#side-panel")) {
       setExpanded(false);
     }
   });

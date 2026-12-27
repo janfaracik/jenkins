@@ -244,3 +244,106 @@ describe("mobile sidebar", () => {
     expect(document.querySelector("#side-panel")).toBeNull();
   });
 });
+
+describe("collapsible desktop sidebar", () => {
+  const collapsed = () =>
+    document
+      .querySelector("#side-panel")
+      .classList.contains("app-page-body__sidebar--collapsed");
+  const sidebarToggle = () =>
+    document.querySelector("#side-panel .app-side-panel-toggle");
+
+  function initializeCollapsible(initialWidth) {
+    initialize(initialWidth);
+    document
+      .querySelector("#side-panel")
+      .classList.add("app-page-body__sidebar--collapsible");
+    globalThis.Behaviour.applySubtree(document.body, true);
+  }
+
+  beforeEach(() => {
+    const store = {};
+    vi.stubGlobal("localStorage", {
+      getItem: (key) => store[key] ?? null,
+      setItem: (key, value) => {
+        store[key] = String(value);
+      },
+      removeItem: (key) => {
+        delete store[key];
+      },
+    });
+  });
+
+  it("collapses and expands, remembering the state and moving focus", () => {
+    initializeCollapsible(1100);
+    expect(sidebarToggle().getAttribute("aria-expanded")).toBe("true");
+
+    sidebarToggle().click();
+    expect(collapsed()).toBe(true);
+    expect(mainToggle().getAttribute("aria-expanded")).toBe("false");
+    expect(localStorage.getItem("jenkins-side-panel-collapsed")).toBe("true");
+    expect(document.activeElement).toBe(mainToggle());
+
+    mainToggle().click();
+    expect(collapsed()).toBe(false);
+    expect(mainToggle().getAttribute("aria-expanded")).toBe("true");
+    expect(localStorage.getItem("jenkins-side-panel-collapsed")).toBe("false");
+    expect(document.activeElement).toBe(sidebarToggle());
+  });
+
+  it("keeps the desktop state separate from the mobile one", () => {
+    initializeCollapsible(1100);
+    sidebarToggle().click();
+    resize(739);
+    mainToggle().click();
+    expectExpanded(true);
+    resize(1100);
+    expect(collapsed()).toBe(true);
+    expectExpanded(false);
+  });
+
+  it("resizes with the keyboard, within its limits, and remembers the width", () => {
+    initializeCollapsible(1100);
+    const panel = document.querySelector("#side-panel");
+    panel.getBoundingClientRect = () => ({
+      width:
+        parseInt(panel.style.getPropertyValue("--app-side-panel-width")) || 320,
+    });
+    const resizers = document.querySelectorAll(".app-side-panel-resizer");
+    expect(resizers).toHaveLength(1);
+    const press = (key) =>
+      resizers[0].dispatchEvent(new KeyboardEvent("keydown", { key }));
+    const saved = () => localStorage.getItem("jenkins-side-panel-width");
+
+    press("ArrowRight");
+    expect(saved()).toBe("336");
+    expect(resizers[0].getAttribute("aria-valuenow")).toBe("336");
+    press("End");
+    press("ArrowRight");
+    expect(saved()).toBe("480");
+    press("Home");
+    press("ArrowLeft");
+    expect(saved()).toBe("260");
+
+    resizers[0].dispatchEvent(new MouseEvent("dblclick"));
+    expect(saved()).toBeNull();
+    expect(resizers[0].getAttribute("aria-valuenow")).toBe("320");
+  });
+
+  it("only offers resizing on collapsible sidebars", () => {
+    initialize(1100);
+    expect(document.querySelector(".app-side-panel-resizer")).toBeNull();
+  });
+
+  it("stays open when there is no toggle to bring it back", () => {
+    initialize(1100);
+    const panel = document.querySelector("#side-panel");
+    document.querySelector("#main-panel .jenkins-app-bar__content").remove();
+    panel.classList.add(
+      "app-page-body__sidebar--collapsible",
+      "app-page-body__sidebar--collapsed",
+    );
+    globalThis.Behaviour.applySubtree(document.body, true);
+    expect(collapsed()).toBe(false);
+  });
+});
