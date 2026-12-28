@@ -44,6 +44,31 @@
     white-space: nowrap;
   }
 
+  th.jenkins-table__cell--tight,
+  td:has(.jenkins-toggle-switch) {
+    padding-left: 36px !important;
+    text-align: center !important;
+  }
+
+  .jenkins-toggle-switch label::before {
+    margin-right: 0;
+  }
+
+  th:has([data-html-tooltip]) {
+    text-align: center;
+  }
+
+  th:last-child:has([data-html-tooltip]),
+  td:last-child:has(.jenkins-health-score, .icon-lg) {
+    padding-right: 32px;
+  }
+
+  .jenkins-health-score,
+  .icon-lg {
+    display: flex;
+    margin-inline: auto;
+  }
+
   .app-plugin-manager__overflow {
     width: var(--control-height);
     padding: 0;
