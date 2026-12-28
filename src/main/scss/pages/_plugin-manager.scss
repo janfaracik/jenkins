@@ -44,12 +44,6 @@
     white-space: nowrap;
   }
 
-  &.sortable th:not([data-sort-disable], :has(.sortheader))::after {
-    content: "";
-    display: inline-block;
-    width: 24px;
-  }
-
   .app-plugin-manager__overflow {
     width: var(--control-height);
     padding: 0;

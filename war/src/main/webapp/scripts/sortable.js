@@ -72,12 +72,19 @@ var Sortable = (function () {
          * Using the innerHTML will return the escaped content that could be reused directly within the wrapper.
          */
         cell.innerHTML =
-          '<a href="#" class="sortheader">' +
+          '<button type="button" class="sortheader">' +
           cell.innerHTML +
-          '<span class="sortarrow"></span></a>';
+          '<span class="sortarrow"></span></button>';
         this.arrows.push(cell.firstElementChild.lastElementChild);
 
         var self = this;
+        if (cell.hasAttribute("tooltip")) {
+          cell.firstElementChild.setAttribute(
+            "tooltip",
+            cell.getAttribute("tooltip"),
+          );
+          cell.removeAttribute("tooltip");
+        }
         cell.firstElementChild.onclick = function () {
           self.onClicked(this);
           return false;
@@ -99,6 +106,12 @@ var Sortable = (function () {
     }
 
     this.refresh();
+
+    // We only want the arrows to animate when interacted with,
+    // not on first load so defer applying the transition
+    setTimeout(() => {
+      this.table.style.setProperty("--sortheader-transition", "0.2s ease");
+    }, 0);
   }
 
   Sortable.prototype = {
@@ -256,7 +269,14 @@ var Sortable = (function () {
       this.arrows.forEach(function (e, i) {
         // to check the columns with sort disabled
         if (e) {
-          e.innerHTML = (i == column ? dir : arrowTable.none).text;
+          e.parentNode.classList.remove("sortheader--up");
+          e.parentNode.classList.remove("sortheader--down");
+
+          if (i === column) {
+            e.parentNode.classList.add("sortheader--" + dir.id);
+          }
+
+          e.innerHTML = dir.text;
         }
       });
     },
@@ -311,11 +331,11 @@ var Sortable = (function () {
   var arrowTable = {
     up: {
       id: "up",
-      text: "&nbsp;&nbsp;&uarr;",
+      text: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="52" d="M112 268l144 144 144-144M256 392V100"/></svg>`,
     },
     down: {
       id: "down",
-      text: "&nbsp;&nbsp;&darr;",
+      text: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="52" d="M112 268l144 144 144-144M256 392V100"/></svg>`,
     },
     none: {
       id: "none",

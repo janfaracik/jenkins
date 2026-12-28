@@ -144,7 +144,7 @@ table.bigtable {
 }
 
 /* ========================= sortable table ========================= */
-table.bigtable.sortable a.sortheader,
+table.bigtable.sortable .sortheader,
 table.bigtable.sortable span.sortarrow {
   color: var(--bigtable-header-text-color);
 }
