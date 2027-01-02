@@ -743,6 +743,7 @@ class PluginManagerTest {
 
             assertThat(r.jenkins.pluginManager.getAvailableCategories(), hasItem("trigger"));
             assertThat(r.jenkins.pluginManager.getAvailableCategories(), not(hasItem("adopt-this-plugin")));
+            assertThat(r.jenkins.pluginManager.getAvailableCategories(), containsInRelativeOrder("trigger", "email"));
             assertThat(searchResults(r, "build token", "trigger", 50), is(List.of("build-token-root")));
             assertThat(searchResults(r, "", "trigger", 50), hasItem("build-token-root"));
             assertThat(searchResults(r, "", "trigger", 50), not(hasItem("mailer")));

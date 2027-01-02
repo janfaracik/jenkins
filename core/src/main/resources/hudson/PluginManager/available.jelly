@@ -44,9 +44,14 @@ THE SOFTWARE.
                 </p>
               </dd:custom>
               <j:forEach var="category" items="${it.availableCategories}">
+                <j:set var="categoryName" value="${app.updateCenter.getCategoryDisplayName(category)}" />
+                <j:if test="${previousIsNamed and categoryName == category}">
+                  <dd:separator />
+                </j:if>
+                <j:set var="previousIsNamed" value="${categoryName != category}" />
                 <template data-dropdown-type="ITEM"
                           data-dropdown-id="category-filter-${category}"
-                          data-dropdown-text="${app.updateCenter.getCategoryDisplayName(category)}"
+                          data-dropdown-text="${categoryName}"
                           data-dropdown-clazz="jenkins-search__filter-item" />
               </j:forEach>
             </l:overflowButton>

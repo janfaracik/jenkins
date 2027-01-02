@@ -1431,7 +1431,10 @@ public abstract class PluginManager extends AbstractModelObject implements OnMas
 
     @Restricted(NoExternalUse.class)
     public static boolean isNonMetaLabel(String label) {
-        return !("adopt-this-plugin".equals(label) || "deprecated".equals(label));
+        return !("adopt-this-plugin".equals(label)
+                || "deprecated".equals(label)
+                || "misc".equals(label)
+                || "must-be-labeled".equals(label));
     }
 
     /**
@@ -1462,7 +1465,8 @@ public abstract class PluginManager extends AbstractModelObject implements OnMas
                 .flatMap(UpdateSite.Plugin::getCategoriesStream)
                 .filter(PluginManager::isNonMetaLabel)
                 .distinct()
-                .sorted(Comparator.comparing(UpdateCenter::getCategoryDisplayName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing((String category) -> UpdateCenter.getCategoryDisplayName(category).equals(category))
+                        .thenComparing(category -> UpdateCenter.getCategoryDisplayName(category).replaceFirst("^\\.", ""), String.CASE_INSENSITIVE_ORDER))
                 .collect(toList());
     }
 

@@ -105,17 +105,26 @@ function renderCategorySelection(button) {
     item.setAttribute("aria-pressed", String(isSelected));
   });
 
-  setClass(
-    dropdown.querySelector(`#${CATEGORY_RESET_ID}`),
-    "jenkins-hidden",
-    !hasSelection,
-  );
+  const resetButton = dropdown.querySelector(`#${CATEGORY_RESET_ID}`);
+  if (resetButton) {
+    setClass(resetButton, "jenkins-hidden", !hasSelection);
+  }
+
   setClass(button, "jenkins-button--tertiary", !hasSelection);
   setClass(button, "jenkins-!-accent-color", hasSelection);
 }
 
 function initCategoryFilter(filterInput) {
   const button = document.getElementById("category-filter-button");
+
+  function selectCategory(category) {
+    selectedCategory = category;
+    renderCategorySelection(button);
+    filterInput
+      .closest(".jenkins-search")
+      .classList.add("jenkins-search--loading");
+    handleFilter();
+  }
 
   button.parentElement.addEventListener("click", (event) => {
     const item = event.target.closest(
@@ -127,13 +136,34 @@ function initCategoryFilter(filterInput) {
 
     const isReset =
       item.id === CATEGORY_RESET_ID || categoryOf(item) === selectedCategory;
-    selectedCategory = isReset ? "" : categoryOf(item);
+    selectCategory(isReset ? "" : categoryOf(item));
+  });
 
-    renderCategorySelection(button);
-    filterInput
-      .closest(".jenkins-search")
-      .classList.add("jenkins-search--loading");
-    handleFilter();
+  new MutationObserver(() => renderCategorySelection(button)).observe(
+    button.parentElement,
+    { childList: true },
+  );
+
+  document.getElementById("plugins").addEventListener("click", (event) => {
+    const tag = event.target.closest(".app-plugin-manager__categories a");
+    if (!tag || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+
+    const option = Array.from(
+      button.nextElementSibling.content.querySelectorAll(
+        "[data-dropdown-type='ITEM']",
+      ),
+    ).find((item) => item.dataset.dropdownText === tag.textContent.trim());
+    if (!option) {
+      return;
+    }
+
+    event.preventDefault();
+    selectCategory(
+      option.dataset.dropdownId.slice(CATEGORY_ITEM_ID_PREFIX.length),
+    );
+    window.scrollTo({ top: 0 });
   });
 }
 
