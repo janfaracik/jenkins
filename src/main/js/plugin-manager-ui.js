@@ -9,7 +9,8 @@ const CATEGORY_ITEM_ID_PREFIX = "category-filter-";
 const CATEGORY_RESET_ID = "category-filter-reset";
 
 var latestRequestId = 0;
-var selectedCategory = "";
+var selectedCategory =
+  new URLSearchParams(window.location.search).get("category") || "";
 
 function applyFilter(searchQuery, category = "") {
   // debounce reduces number of server side calls while typing
@@ -116,6 +117,7 @@ function renderCategorySelection(button) {
 
 function initCategoryFilter(filterInput) {
   const button = document.getElementById("category-filter-button");
+  renderCategorySelection(button);
 
   function selectCategory(category) {
     selectedCategory = category;

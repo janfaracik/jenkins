@@ -26,7 +26,7 @@ THE SOFTWARE.
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:f="/lib/form">
   <j:set var="header">
     <l:view>
-      <j:set var="pluginsUrl" value="${rootURL}/manage/pluginManager/available?filter=UI Themes" />
+      <j:set var="pluginsUrl" value="${rootURL}/manage/pluginManager/available?category=theme" />
       <j:set var="hasPlugins" value="${it.hasPlugins()}" />
 
       <l:app-bar title="${it.displayName}">
@@ -46,7 +46,7 @@ THE SOFTWARE.
 
   <l:settings-subpage header="${header}" permissions="${app.MANAGE_AND_SYSTEM_READ}">
     <l:userExperimentalFlag var="newManageJenkins" flagClassName="jenkins.model.experimentalflags.NewManageJenkinsUserExperimentalFlag" />
-    <j:set var="pluginsUrl" value="${rootURL}/manage/pluginManager/available?filter=UI Themes" />
+    <j:set var="pluginsUrl" value="${rootURL}/manage/pluginManager/available?category=theme" />
     <j:set var="hasPlugins" value="${it.hasPlugins()}" />
 
     <j:choose>
