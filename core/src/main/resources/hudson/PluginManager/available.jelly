@@ -34,7 +34,7 @@ THE SOFTWARE.
             <l:overflowButton id="category-filter-button"
                               icon="symbol-filter"
                               clazz="jenkins-button--tertiary"
-                              tooltip="${%Filter by category}">
+                              tooltip="${%Filter}">
               <dd:custom>
                 <p class="jenkins-dropdown__heading">
                   ${%Category}

@@ -1499,7 +1499,9 @@ public abstract class PluginManager extends AbstractModelObject implements OnMas
                     }
                     jsonObject.put("categories", plugin.getCategoriesStream()
                         .filter(PluginManager::isNonMetaLabel)
-                        .map(UpdateCenter::getCategoryDisplayName)
+                        .map(label -> new JSONObject()
+                            .element("id", label)
+                            .element("name", UpdateCenter.getCategoryDisplayName(label)))
                         .collect(toList())
                     );
 

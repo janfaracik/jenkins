@@ -21,8 +21,8 @@
             {{#if this.categories }}
                 <div class="app-plugin-manager__categories">
                     {{#each this.categories }}
-                        <a href="?filter={{ this }}" class="jenkins-badge">
-                        {{ this }}
+                        <a href="?category={{ this.id }}" class="jenkins-badge" data-category="{{ this.id }}">
+                        {{ this.name }}
                         </a>
                     {{/each}}
                 </div>

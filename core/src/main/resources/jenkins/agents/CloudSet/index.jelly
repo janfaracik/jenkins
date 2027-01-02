@@ -118,7 +118,7 @@ THE SOFTWARE.
           </j:when>
           <j:otherwise>
             <l:notice title="${%noCloudPlugin}" icon="symbol-cloud">
-              <a href="${rootURL}/manage/pluginManager/available?filter=${it.cloudUpdateCenterCategoryLabel}">
+              <a href="${rootURL}/manage/pluginManager/available?category=cloud">
                 ${%installCloudPlugin}
               </a>
             </l:notice>

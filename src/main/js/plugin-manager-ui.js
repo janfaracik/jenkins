@@ -82,8 +82,22 @@ function applyFilter(searchQuery, category = "") {
   );
 }
 
+function updateUrl(filter, category) {
+  const url = new URL(window.location.href);
+  Object.entries({ filter, category }).forEach(([name, value]) => {
+    if (value) {
+      url.searchParams.set(name, value);
+    } else {
+      url.searchParams.delete(name);
+    }
+  });
+  window.history.replaceState(window.history.state, "", url);
+}
+
 var handleFilter = function () {
-  applyFilter(document.getElementById("filter-box").value, selectedCategory);
+  const filter = document.getElementById("filter-box").value;
+  updateUrl(filter.trim(), selectedCategory);
+  applyFilter(filter, selectedCategory);
 };
 
 var debouncedFilter = debounce(handleFilter, 150);
@@ -152,19 +166,8 @@ function initCategoryFilter(filterInput) {
       return;
     }
 
-    const option = Array.from(
-      button.nextElementSibling.content.querySelectorAll(
-        "[data-dropdown-type='ITEM']",
-      ),
-    ).find((item) => item.dataset.dropdownText === tag.textContent.trim());
-    if (!option) {
-      return;
-    }
-
     event.preventDefault();
-    selectCategory(
-      option.dataset.dropdownId.slice(CATEGORY_ITEM_ID_PREFIX.length),
-    );
+    selectCategory(tag.dataset.category);
     window.scrollTo({ top: 0 });
   });
 }
