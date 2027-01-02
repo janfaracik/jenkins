@@ -121,18 +121,6 @@ THE SOFTWARE.
                             <span class="app-plugin-manager__version">${p.version}</span>
                           </span>
                         </div>
-                        <j:if test="${!p.categories.isEmpty()}">
-                          <div class="app-plugin-manager__categories">
-                            <j:forEach var="label" items="${p.categories}">
-                              <j:if test="${!it.isMetaLabel(label)}">
-                                <a href="?filter=${app.updateCenter.getCategoryDisplayName(label)}"
-                                   class="jenkins-badge">
-                                  ${app.updateCenter.getCategoryDisplayName(label)}
-                                </a>
-                              </j:if>
-                            </j:forEach>
-                          </div>
-                        </j:if>
                         <j:if test="${p.excerpt!=null}">
                           <div class="app-plugin-manager__description">
                             <j:out value="${p.excerpt}"/>

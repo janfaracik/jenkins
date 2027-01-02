@@ -1456,10 +1456,25 @@ public abstract class PluginManager extends AbstractModelObject implements OnMas
     }
 
     @Restricted(NoExternalUse.class)
-    public HttpResponse doPluginsSearch(@QueryParameter String query, @QueryParameter Integer limit) {
+    public List<String> getAvailableCategories() {
+        return Jenkins.get().getUpdateCenter().getSiteList().stream()
+                .flatMap(site -> site.getAvailables().stream())
+                .flatMap(UpdateSite.Plugin::getCategoriesStream)
+                .filter(PluginManager::isNonMetaLabel)
+                .distinct()
+                .sorted(Comparator.comparing(UpdateCenter::getCategoryDisplayName, String.CASE_INSENSITIVE_ORDER))
+                .collect(toList());
+    }
+
+    @Restricted(NoExternalUse.class)
+    public HttpResponse doPluginsSearch(@QueryParameter String query, @QueryParameter String category, @QueryParameter Integer limit) {
         List<UpdateSite.Plugin> available = new ArrayList<>();
         for (UpdateSite site : Jenkins.get().getUpdateCenter().getSiteList()) {
             available.addAll(site.getAvailables());
+        }
+
+        if (category != null && !category.isBlank()) {
+            available.removeIf(plugin -> !plugin.hasCategory(category));
         }
 
         // getAvailables() is already ordered by popularity, so a blank query needs no further ranking
@@ -2716,11 +2731,6 @@ public abstract class PluginManager extends AbstractModelObject implements OnMas
             Jenkins.get().checkPermission(Jenkins.SYSTEM_READ);
         }
         return this;
-    }
-
-    @Restricted(DoNotUse.class) // Used from table.jelly
-    public boolean isMetaLabel(String label) {
-        return "adopt-this-plugin".equals(label) || "deprecated".equals(label);
     }
 
     @Restricted(DoNotUse.class) // Used from table.jelly

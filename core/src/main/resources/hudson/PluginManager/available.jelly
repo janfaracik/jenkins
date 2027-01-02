@@ -30,12 +30,35 @@ THE SOFTWARE.
   <l:settings-subpage permission="${app.SYSTEM_READ}" header="${null}" includeSidepanel="true" width="wide">
       <div class="jenkins-app-bar jenkins-app-bar--sticky">
         <div class="jenkins-app-bar__content">
+          <j:set var="filter">
+            <l:overflowButton id="category-filter-button"
+                              icon="symbol-filter"
+                              clazz="jenkins-button--tertiary"
+                              tooltip="${%Filter by category}">
+              <dd:custom>
+                <p class="jenkins-dropdown__heading">
+                  ${%Category}
+                  <button type="button"
+                          id="category-filter-reset"
+                          class="jenkins-search__filter-reset jenkins-hidden">${%Reset}</button>
+                </p>
+              </dd:custom>
+              <j:forEach var="category" items="${it.availableCategories}">
+                <template data-dropdown-type="ITEM"
+                          data-dropdown-id="category-filter-${category}"
+                          data-dropdown-text="${app.updateCenter.getCategoryDisplayName(category)}"
+                          data-dropdown-clazz="jenkins-search__filter-item" />
+              </j:forEach>
+            </l:overflowButton>
+          </j:set>
+
           <l:search-bar clazz="jenkins-search--app-bar"
                         placeholder="${%Search available plugins}"
                         id="filter-box"
                         autofocus="true"
                         hasKeyboardShortcut="false"
-                        value="${request2.getParameter('filter')}" />
+                        value="${request2.getParameter('filter')}"
+                        charms="${filter}" />
         </div>
         <div class="jenkins-app-bar__controls">
           <l:isAdmin>

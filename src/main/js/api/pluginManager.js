@@ -172,9 +172,19 @@ pluginManager.availablePlugins = function (handler) {
   );
 };
 
-pluginManager.availablePluginsSearch = function (query, limit, handler) {
+pluginManager.availablePluginsSearch = function (
+  query,
+  category,
+  limit,
+  handler,
+) {
   jenkins.get(
-    "/pluginManager/pluginsSearch?query=" + query + "&limit=" + limit,
+    "/pluginManager/pluginsSearch?query=" +
+      query +
+      "&category=" +
+      encodeURIComponent(category) +
+      "&limit=" +
+      limit,
     function (response) {
       if (response.status !== "ok") {
         handler.call({ isError: true, errorMessage: response.message });

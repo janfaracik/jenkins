@@ -741,6 +741,12 @@ class PluginManagerTest {
             assertThat(searchResults(r, "workflow cps").get(0), is("workflow-cps"));
             assertThat(searchResults(r, "build  token").get(0), is("build-token-root"));
 
+            assertThat(r.jenkins.pluginManager.getAvailableCategories(), hasItem("trigger"));
+            assertThat(r.jenkins.pluginManager.getAvailableCategories(), not(hasItem("adopt-this-plugin")));
+            assertThat(searchResults(r, "build token", "trigger", 50), is(List.of("build-token-root")));
+            assertThat(searchResults(r, "", "trigger", 50), hasItem("build-token-root"));
+            assertThat(searchResults(r, "", "trigger", 50), not(hasItem("mailer")));
+
             // plugins matching only some of the words are left out when others match all of them
             assertThat(searchResults(r, "build token"), not(hasItem("token-macro")));
 
@@ -779,7 +785,11 @@ class PluginManagerTest {
     }
 
     private static List<String> searchResults(JenkinsRule r, String query, int limit) throws Exception {
-        JenkinsRule.JSONWebResponse response = r.getJSON("pluginManager/pluginsSearch?query=" + URLEncoder.encode(query, StandardCharsets.UTF_8) + "&limit=" + limit);
+        return searchResults(r, query, "", limit);
+    }
+
+    private static List<String> searchResults(JenkinsRule r, String query, String category, int limit) throws Exception {
+        JenkinsRule.JSONWebResponse response = r.getJSON("pluginManager/pluginsSearch?query=" + URLEncoder.encode(query, StandardCharsets.UTF_8) + "&category=" + category + "&limit=" + limit);
         JSONObject json = response.getJSONObject();
         assertTrue(json.has("data"));
         return json.getJSONArray("data").stream()

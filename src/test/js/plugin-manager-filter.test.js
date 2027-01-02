@@ -27,17 +27,10 @@ function pluginRow({
   version = "1.0",
   description = "",
   dependencies = [],
-  categories = [],
 }) {
   const dependencySpans = dependencies
     .map((dependency) => `<span data-plugin-id="x">${dependency}</span>`)
     .join("");
-  // same markup as updates.jelly renders for the plugin categories
-  const categoryBadges = categories.length
-    ? `<div class="app-plugin-manager__categories">${categories
-        .map((category) => `<a href="#" class="jenkins-badge">${category}</a>`)
-        .join("")}</div>`
-    : "";
   return `
     <tr class="plugin" data-plugin-id="${id}">
       <td class="app-plugin-manager__details">
@@ -49,7 +42,6 @@ function pluginRow({
           </span>
         </a>
         <div class="dependency-list">${dependencySpans}</div>
-        ${categoryBadges}
         <div class="app-plugin-manager__description">${description}</div>
       </td>
     </tr>`;
@@ -78,7 +70,6 @@ describe("plugin manager table filter", () => {
           name: "Git",
           version: "4.5.0-build-machine-42",
           description: "Integrates Jenkins with GIT SCM.",
-          categories: ["Build Tools"],
         })}
       </tbody></table>
       <div id="plugins-no-results" class="jenkins-hidden"></div>`;
@@ -121,11 +112,6 @@ describe("plugin manager table filter", () => {
 
   it("matches the description", () => {
     search("scm");
-    expect(visibleIds()).toEqual(["git"]);
-  });
-
-  it("matches a category", () => {
-    search("build tools");
     expect(visibleIds()).toEqual(["git"]);
   });
 

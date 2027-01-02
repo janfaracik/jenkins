@@ -2,14 +2,21 @@ import debounce from "lodash/debounce";
 
 import pluginManagerAvailable from "./templates/plugin-manager/available.hbs";
 import pluginManager from "./api/pluginManager";
+import { setClass } from "@/util/dom";
+
+const CATEGORY_ITEM_CLASS = "jenkins-search__filter-item";
+const CATEGORY_ITEM_ID_PREFIX = "category-filter-";
+const CATEGORY_RESET_ID = "category-filter-reset";
 
 var latestRequestId = 0;
+var selectedCategory = "";
 
-function applyFilter(searchQuery) {
+function applyFilter(searchQuery, category = "") {
   // debounce reduces number of server side calls while typing
   var requestId = ++latestRequestId;
   pluginManager.availablePluginsSearch(
     searchQuery.toLowerCase().trim(),
+    category,
     50,
     function (plugins) {
       // Discard stale responses so they don't overwrite results for a newer query
@@ -74,11 +81,61 @@ function applyFilter(searchQuery) {
   );
 }
 
-var handleFilter = function (e) {
-  applyFilter(e.target.value);
+var handleFilter = function () {
+  applyFilter(document.getElementById("filter-box").value, selectedCategory);
 };
 
 var debouncedFilter = debounce(handleFilter, 150);
+
+function categoryOf(item) {
+  return item.id.slice(CATEGORY_ITEM_ID_PREFIX.length);
+}
+
+function renderCategorySelection(button) {
+  const dropdown = button.parentElement;
+  const hasSelection = selectedCategory !== "";
+
+  dropdown.querySelectorAll(`.${CATEGORY_ITEM_CLASS}`).forEach((item) => {
+    const isSelected = categoryOf(item) === selectedCategory;
+    setClass(
+      item,
+      `${CATEGORY_ITEM_CLASS}--muted`,
+      hasSelection && !isSelected,
+    );
+    item.setAttribute("aria-pressed", String(isSelected));
+  });
+
+  setClass(
+    dropdown.querySelector(`#${CATEGORY_RESET_ID}`),
+    "jenkins-hidden",
+    !hasSelection,
+  );
+  setClass(button, "jenkins-button--tertiary", !hasSelection);
+  setClass(button, "jenkins-!-accent-color", hasSelection);
+}
+
+function initCategoryFilter(filterInput) {
+  const button = document.getElementById("category-filter-button");
+
+  button.parentElement.addEventListener("click", (event) => {
+    const item = event.target.closest(
+      `.${CATEGORY_ITEM_CLASS}, #${CATEGORY_RESET_ID}`,
+    );
+    if (!item) {
+      return;
+    }
+
+    const isReset =
+      item.id === CATEGORY_RESET_ID || categoryOf(item) === selectedCategory;
+    selectedCategory = isReset ? "" : categoryOf(item);
+
+    renderCategorySelection(button);
+    filterInput
+      .closest(".jenkins-search")
+      .classList.add("jenkins-search--loading");
+    handleFilter();
+  });
+}
 
 function init() {
   var filterInput = document.getElementById("filter-box");
@@ -86,10 +143,12 @@ function init() {
     return;
   }
 
-  filterInput.addEventListener("input", function (e) {
-    debouncedFilter(e);
+  filterInput.addEventListener("input", function () {
+    debouncedFilter();
     filterInput.parentElement.classList.add("jenkins-search--loading");
   });
+
+  initCategoryFilter(filterInput);
 
   const pluginsTable = document.getElementById("plugins");
   pluginsTable?.addEventListener("change", (event) => {
@@ -98,7 +157,7 @@ function init() {
     }
   });
 
-  applyFilter(filterInput.value);
+  handleFilter();
 
   setTimeout(function () {
     layoutUpdateCallback.call();
